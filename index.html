@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101211">
+<meta name="description" content="Tristan Laifa’s game AI portfolio. Scrub a reconstructed character jump and compare PyTorch with two interpolation methods.">
+<meta name="robots" content="noindex, nofollow">
+<title>Tristan Laifa — Game AI &amp; Animation</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/SpaceGrotesk_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="motion/22.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="gitmark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.57.1.78-.25.78-.55v-2.16c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.03 1.77 2.7 1.26 3.36.96.11-.74.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.73 0-1.26.45-2.3 1.19-3.11-.12-.3-.51-1.48.12-3.08 0 0 .97-.31 3.18 1.19A11 11 0 0 1 12 6.3a11 11 0 0 1 2.9.39c2.22-1.5 3.18-1.19 3.18-1.19.64 1.6.25 2.78.13 3.08.74.81 1.19 1.85 1.19 3.11 0 4.46-2.7 5.44-5.27 5.73.41.36.78 1.06.78 2.14v3.19c0 .3.21.66.8.54A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+ <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5m-3-14-4 18"/></symbol>
+ <symbol id="compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.3"/><rect x="14" y="4" width="7" height="16" rx="1.3"/></symbol>
+ <symbol id="sheet" viewBox="0 0 24 24"><path d="M5 3h14v18H5zm0 6h14m-14 6h14m-9 6V9"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M5 3h15v18H5zM3 7h4m-4 5h4m-4 5h4m3-10h7m-7 4h5"/></symbol>
+</svg>
+<a class="skip" href="#work">Skip to the project</a>
+<header class="top"><div class="wrap nav">
+ <a class="brand" href="#work" aria-label="Tristan Laifa, back to project"><img src="mark.svg" width="38" height="32" alt="">Tristan Laifa</a>
+ <nav aria-label="Page sections"><a href="#work" aria-current="location">Work</a><a href="#results">Results</a><a href="#about">About</a></nav>
+ <a class="git" href="https://github.com/TLaifa" target="_blank" rel="noopener noreferrer" aria-label="Tristan Laifa on GitHub"><svg class="icon"><use href="#gitmark"/></svg><span>GitHub</span></a>
+</div></header>
+<main>
+<section class="hero" id="work" aria-labelledby="project">
+<div class="wrap mast">
+ <div class="hero-copy">
+   <div class="eyebrow"><i></i>Game AI &amp; animation</div>
+   <h1 id="project">Between<br><em>Poses</em></h1>
+   <p class="lead">Can two extra frames help a neural network fill in the missing motion of a character’s jump?</p>
+   <div class="tools"><span>Python</span><span>PyTorch</span><span>C++17</span></div>
+   <div class="actions">
+    <button class="primary" type="button" data-compare="0"><svg class="icon"><use href="#compare"/></svg>Compare models</button>
+    <a class="secondary" href="code/Between-Poses.zip" download><svg class="icon"><use href="#code"/></svg>Get code</a>
+   </div>
+ </div>
+ <div class="player" role="group" aria-label="Jump animation player">
+  <div class="player-info">
+   <span class="mono"><span class="clipicon"></span>Jump 355 <span class="slash">/</span> 30 fps</span>
+   <button class="trails" type="button" id="trails" aria-pressed="true">Motion trails<span class="switch"></span></button>
+  </div>
+  <div class="stage" id="stage">
+   <div class="haze"></div><div class="backgrid"></div>
+   <div class="floor"><div></div></div>
+   <div class="ticks"></div>
+   <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+   <div class="ghosts" aria-hidden="true">
+    <img src="motion/10.webp" alt="" class="ghost far past">
+    <img src="motion/16.webp" alt="" class="ghost near past">
+    <img src="motion/29.webp" alt="" class="ghost near future">
+    <img src="motion/36.webp" alt="" class="ghost far future">
+   </div>
+   <div id="shadow"></div>
+   <img id="pose" width="632" height="960" src="motion/22.webp" alt="A lime green articulated figure at the apex of a jump, rendered from the reconstructed joint positions." fetchpriority="high">
+  </div>
+  <div class="transport">
+    <button id="play" type="button" aria-label="Play jump"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playGlyph" d="M7 4.7v14.6L20 12z"/></svg></button>
+    <div class="scrubber"><div class="ruler"></div><div class="groove"></div><input id="seek" aria-label="Frame of jump 355" type="range" min="0" max="54" step="1" value="22"></div>
+    <output for="seek" id="frames">22 <span>/ 54</span></output>
+    <button id="speed" type="button" aria-label="Change playback speed, currently half speed">0.5×</button>
+  </div>
+  <div class="legend"><span id="poseText">Reconstructed frame</span><span>Gap &nbsp;18–27</span></div>
+ </div>
+</div>
+</section>
+<section class="results block" id="results" aria-labelledby="findings">
+<div class="wrap columns">
+ <div class="explanation">
+  <div class="eyebrow"><i></i>Reference results</div>
+  <h2 id="findings">What two frames change</h2>
+  <p>Two poses tell us where a jump starts and ends. One more frame on either side gives us an estimate of how fast the character is moving.</p>
+  <p id="conclusion" aria-live="polite">On standard jumps, that extra information reduced mean joint error from 2.29 cm to 0.95 cm.</p>
+ </div>
+ <div class="plot">
+  <div class="segment" role="group" aria-label="Choose a test set"><button data-set="0" type="button" aria-pressed="true">Standard jumps</button><button data-set="1" type="button" aria-pressed="false">Higher jumps</button></div>
+  <p class="axis">Mean joint error in centimeters <span>Lower is better</span></p>
+  <div class="bars" id="bars">
+   <div style="--bar:100%"><span>Linear interpolation</span><b>16.54</b></div>
+   <div style="--bar:42.38%"><span>Cubic interpolation</span><b>7.01</b></div>
+   <div style="--bar:13.85%"><span>Network with endpoints only</span><b>2.29</b></div>
+   <div style="--bar:5.74%"><span>Network with extra frames</span><b>0.95</b></div>
+  </div>
+  <p class="note">512 synthetic jumps per test set. Errors cover 17 joints across 10 hidden frames. Network scores average three training runs.</p>
+ </div>
+</div>
+<div class="wrap failure">
+ <div class="smallstage" aria-hidden="true"><canvas width="600" height="280" id="case"></canvas></div>
+ <div><h3>When a simpler curve wins</h3><p>For training seed 7, cubic interpolation beat the network on 99 of 512 higher jumps. On jump 342, the curve missed by 1.43 cm on average. The network missed by 3.59 cm.</p></div>
+ <button class="secondary" type="button" data-compare="4"><svg class="icon"><use href="#compare"/></svg>Inspect jump 342</button>
+</div>
+</section>
+<section class="about block" id="about" aria-labelledby="aboutHeading">
+ <div class="wrap columns">
+  <div class="explanation">
+   <div class="eyebrow"><i></i>About</div>
+   <h2 id="aboutHeading">Tristan Laifa</h2>
+   <p>I’m a computer science student at San Diego Mesa College. I’m interested in game programming, animation and the small details that make a character’s movement feel believable.</p>
+   <p>My coursework includes C++, data structures and Java. I also completed the cohort phase of NASA Community College Aerospace Scholars.</p>
+  </div>
+  <div class="resources">
+   <h3>Project files</h3>
+   <a href="code/Between-Poses.zip" download><svg class="icon"><use href="#code"/></svg>Source code and tests<span>ZIP</span></a>
+   <a href="code/Jump_Lab.ipynb" download><svg class="icon"><use href="#book"/></svg>Interactive notebook<span>IPYNB</span></a>
+   <a href="code/scores.csv" download><svg class="icon"><use href="#sheet"/></svg>Results by training seed<span>CSV</span></a>
+  </div>
+ </div>
+ <div class="wrap scope"><h3>Project scope</h3><p>Between Poses is a guided study in progress. AI assistance provided the starter implementation and reference experiments. The animation uses synthetic motion with poses available on both sides of a gap. My next step is to measure foot sliding on landings with longer gaps.</p></div>
+</section>
+</main>
+<footer><div class="wrap"><span>Tristan Laifa</span><a href="#work">Back to project</a><a href="https://github.com/TLaifa" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#gitmark"/></svg>GitHub</a></div></footer>
+<dialog aria-labelledby="demoTitle" id="lab">
+ <div class="modal-head"><h2 id="demoTitle">Motion comparison</h2><button type="button" id="close" aria-label="Close comparison"><svg class="icon"><use href="#close"/></svg></button></div>
+ <div id="labContents"></div>
+</dialog>
+</body>
+</html>
